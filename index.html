@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Craftland Community - SuperSora</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600;700&family=Prompt:wght@400;500;600;700&family=Titan+One&family=Mali:wght@600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        themeBg: '#FCEBF3',
+                        pinkBtn: '#E83E8C',
+                        pinkActive: '#E83E8C',
+                        pinkLight: '#FCE4EC',
+                        pinkCard: '#FFFFFF',
+                        pinkText: '#8C1D40',
+                        pinkCodeBg: '#FCE8F0',
+                        pinkCodeBorder: '#F8BBD0',
+                        pinkCodeText: '#C2185B'
+                    },
+                    fontFamily: {
+                        prompt: ['Prompt', 'sans-serif'],
+                        mitr: ['Mitr', 'sans-serif'],
+                        titan: ['Titan One', 'cursive'],
+                        mali: ['Mali', 'cursive'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Prompt', sans-serif;
+            background-color: #FCEBF3;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .v-badge-gradient {
+            background: linear-gradient(135deg, #FFB300, #FF6F00);
+        }
+        .home-card-shadow {
+            box-shadow: 0 8px 18px -4px rgba(232, 62, 140, 0.25);
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white px-5 py-2.5 rounded-full shadow-2xl z-50 transition-all duration-300 opacity-0 pointer-events-none flex items-center space-x-2 text-xs font-medium">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-sm"></i>
+        <span id="toast-message">คัดลอกรหัสเรียบร้อยแล้ว!</span>
+    </div>
+
+    <div class="max-w-md mx-auto min-h-screen w-full flex flex-col relative shadow-xl bg-[#FCEBF3]">
+
+        <!-- Top Header Navigation -->
+        <div class="px-4 pt-3 pb-1 flex justify-between items-center text-pinkText">
+            <button onclick="showToast('ยินดีต้อนรับสู่ SuperSora Craftland')" class="w-8 h-8 flex items-center justify-center rounded-full hover:bg-black/5 active:scale-95 transition cursor-pointer">
+                <i class="fa-solid fa-chevron-left text-xl"></i>
+            </button>
+            
+            <div class="flex items-center space-x-1.5">
+                <button onclick="toggleAdminMode()" id="admin-status-btn" class="bg-white/90 border border-pink-200 px-3 py-1 rounded-full shadow-xs text-[11px] font-bold text-pinkText flex items-center space-x-1.5 hover:bg-pink-50 transition active:scale-95 cursor-pointer">
+                    <i class="fa-solid fa-user-shield text-pinkBtn" id="admin-icon"></i>
+                    <span id="admin-btn-label">เจ้าของเว็บ (Login)</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs Container -->
+        <div class="px-4 py-2 sticky top-0 bg-[#FCEBF3]/90 backdrop-blur-md z-30">
+            <div class="bg-[#F8D2E3] p-1.5 rounded-3xl flex items-center justify-between border border-[#F3C0D6]">
+                <button onclick="switchTab('home')" id="tab-home" class="flex-1 py-2 rounded-2xl font-mitr font-bold text-sm tracking-wider transition text-[#8C1D40] hover:text-pinkBtn cursor-pointer">
+                    HOME
+                </button>
+                <button onclick="switchTab('maps')" id="tab-maps" class="flex-1 py-2 rounded-2xl font-mitr font-bold text-sm tracking-wider transition bg-pinkBtn text-white shadow-md cursor-pointer">
+                    MAPS
+                </button>
+                <button onclick="switchTab('assets')" id="tab-assets" class="flex-1 py-2 rounded-2xl font-mitr font-bold text-sm tracking-wider transition text-[#8C1D40] hover:text-pinkBtn cursor-pointer">
+                    SCRIPTS
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Content Wrapper -->
+        <div class="flex-1 flex flex-col pb-16">
+
+            <!-- ==================== PAGE 1: HOME PAGE ==================== -->
+            <div id="page-home" class="px-4 py-4 space-y-4 flex-1 flex flex-col items-center hidden">
+                <div class="my-3 flex justify-center">
+                    <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-white border-4 border-pinkBtn shadow-md flex items-center justify-center overflow-hidden p-1 transform hover:scale-105 transition duration-300">
+                        <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=400&auto=format&fit=crop&q=80" alt="SuperSora Logo" class="w-full h-full object-cover rounded-full"/>
+                    </div>
+                </div>
+
+                <div onclick="switchTab('maps')" class="w-full bg-pinkBtn hover:bg-[#d82a7a] text-white rounded-3xl p-4 cursor-pointer transition transform active:scale-98 home-card-shadow flex justify-between items-center">
+                    <div>
+                        <h2 class="font-titan text-lg sm:text-xl tracking-wide uppercase">EXPLORE MAPS</h2>
+                        <p class="text-pink-100 text-xs font-light">Maps from different Creators</p>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-white text-lg"></i>
+                </div>
+
+                <div onclick="switchTab('assets')" class="w-full bg-pinkBtn hover:bg-[#d82a7a] text-white rounded-3xl p-4 cursor-pointer transition transform active:scale-98 home-card-shadow flex justify-between items-center">
+                    <div>
+                        <h2 class="font-titan text-lg sm:text-xl tracking-wide uppercase">SCRIPT STORE</h2>
+                        <p class="text-pink-100 text-xs font-light">Amazing scripts from different Creators</p>
+                    </div>
+                    <i class="fa-solid fa-chevron-right text-white text-lg"></i>
+                </div>
+
+                <div class="w-full space-y-2.5 pt-1">
+                    <a href="https://youtube.com" target="_blank" class="w-full bg-[#FCE4EC] hover:bg-[#f8bbd0] text-[#8C1D40] rounded-2xl p-3.5 flex items-center justify-between transition active:scale-98 home-card-shadow border border-pink-200">
+                        <div class="flex items-center space-x-3 pl-1">
+                            <i class="fa-brands fa-youtube text-pinkBtn text-lg w-5 text-center"></i>
+                            <span class="font-bold text-sm tracking-wide">YouTube</span>
+                        </div>
+                        <span class="text-xs text-pinkCodeText font-bold bg-white/80 px-2.5 py-0.5 rounded-full border border-pink-200">Subscribe</span>
+                    </a>
+
+                    <a href="https://www.instagram.com/_soramxn" target="_blank" class="w-full bg-[#FCE4EC] hover:bg-[#f8bbd0] text-[#8C1D40] rounded-2xl p-3.5 flex items-center justify-between transition active:scale-98 home-card-shadow border border-pink-200">
+                        <div class="flex items-center space-x-3 pl-1">
+                            <i class="fa-brands fa-instagram text-pinkBtn text-lg w-5 text-center"></i>
+                            <span class="font-bold text-sm tracking-wide">Instagram</span>
+                        </div>
+                        <span class="text-xs text-pinkCodeText font-bold bg-white/80 px-2.5 py-0.5 rounded-full border border-pink-200">Follow</span>
+                    </a>
+
+                    <a href="https://www.tiktok.com/@_soramxn" target="_blank" class="w-full bg-[#FCE4EC] hover:bg-[#f8bbd0] text-[#8C1D40] rounded-2xl p-3.5 flex items-center justify-between transition active:scale-98 home-card-shadow border border-pink-200">
+                        <div class="flex items-center space-x-3 pl-1">
+                            <i class="fa-brands fa-tiktok text-pinkBtn text-base w-5 text-center"></i>
+                            <span class="font-bold text-sm tracking-wide">TikTok</span>
+                        </div>
+                        <span class="text-xs text-pinkCodeText font-bold bg-white/80 px-2.5 py-0.5 rounded-full border border-pink-200">Follow</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- ==================== PAGE 2: MAPS PAGE ==================== -->
+            <div id="page-maps" class="flex-1 flex flex-col">
+                <div class="px-4 py-2">
+                    <div class="relative">
+                        <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-pinkBtn text-base"></i>
+                        <input 
+                            type="text" 
+                            id="search-input"
+                            oninput="renderMaps()"
+                            placeholder="ค้นหา แผนที่ / ชื่อผู้สร้าง..." 
+                            class="w-full bg-white border border-[#F3C0D6] rounded-full py-2.5 pl-11 pr-4 text-sm text-slate-700 placeholder-[#D982A6] focus:outline-none focus:ring-2 focus:ring-pinkBtn/40 shadow-sm transition"
+                        />
+                    </div>
+                </div>
+
+                <div class="px-4 py-2">
+                    <div class="flex space-x-2 overflow-x-auto hide-scrollbar">
+                        <button onclick="filterCategory('ทั้งหมด')" class="cat-pill active bg-pinkBtn text-white px-4 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap shadow-sm border border-pinkBtn cursor-pointer">ทั้งหมด</button>
+                        <button onclick="filterCategory('ยอดนิยม')" class="cat-pill bg-white text-[#8C1D40] px-4 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap shadow-sm border border-[#F3C0D6] cursor-pointer">ยอดนิยม</button>
+                        <button onclick="filterCategory('ลีค')" class="cat-pill bg-white text-[#8C1D40] px-4 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap shadow-sm border border-[#F3C0D6] cursor-pointer">ลีค</button>
+                        <button onclick="filterCategory('ไฮ')" class="cat-pill bg-white text-[#8C1D40] px-4 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap shadow-sm border border-[#F3C0D6] cursor-pointer">ไฮ</button>
+                        <button onclick="filterCategory('1v1')" class="cat-pill bg-white text-[#8C1D40] px-4 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap shadow-sm border border-[#F3C0D6] cursor-pointer">1v1</button>
+                    </div>
+                </div>
+
+                <div id="maps-list" class="px-4 py-2 space-y-4 flex-1">
+                    <!-- Rendered via JavaScript -->
+                </div>
+            </div>
+
+            <!-- ==================== PAGE 3: SCRIPTS PAGE ==================== -->
+            <div id="page-assets" class="px-4 py-6 space-y-4 flex-1 hidden">
+                <div class="text-center space-y-1">
+                    <h3 class="font-bold text-lg text-pinkText">SCRIPT STORE</h3>
+                    <p class="text-xs text-slate-500">โมเดลและโค้ดสิ่งก่อสร้างสำหรับ Craftland</p>
+                </div>
+
+                <div id="scripts-list" class="grid grid-cols-2 gap-3">
+                    <!-- Rendered via JavaScript -->
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ==================== FOOTER ==================== -->
+        <footer class="mt-auto py-4 px-3 text-center text-slate-600 text-[11px] space-y-1.5 border-t border-pink-200/80 bg-[#FCE8F0]">
+            <div class="flex items-center justify-center space-x-1.5 flex-wrap font-sans text-slate-700 font-medium">
+                <span>© 2026 SuperSora All Rights Reserved</span>
+                <span class="text-slate-400">|</span>
+                <span>Made by</span>
+                <span class="bg-[#22C55E] text-white px-2 py-0.5 rounded-lg font-bold shadow-2xs tracking-wide">
+                    SuperSora Team
+                </span>
+                <span class="text-slate-400">|</span>
+            </div>
+            <div>
+                <a href="javascript:void(0)" onclick="showToast('ส่งรายงานเรียบร้อยแล้ว')" class="text-rose-500 hover:text-rose-600 font-medium transition underline">
+                    Report Scam
+                </a>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- Floating Action Button (+) for Admin -->
+    <button 
+        id="fab-add"
+        onclick="openAddModal()"
+        class="fixed bottom-6 right-6 sm:right-1/2 sm:translate-x-48 w-14 h-14 bg-pinkBtn hover:bg-[#d82a7a] text-white rounded-full shadow-lg hover:shadow-pinkBtn/40 flex items-center justify-center text-2xl transition transform active:scale-90 z-40 hidden cursor-pointer"
+        title="เพิ่มรายการใหม่ (เฉพาะแอดมิน)"
+    >
+        <i class="fa-solid fa-plus"></i>
+    </button>
+
+    <!-- Modal Detail View -->
+    <div id="detail-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-sm opacity-0 pointer-events-none transition-all duration-300">
+        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col transform scale-95 transition-all duration-300" id="detail-container">
+            <div class="px-5 py-3.5 border-b border-pink-100 flex justify-between items-center bg-[#FCE8F0]">
+                <h3 id="detail-title" class="text-base font-bold text-[#8C1D40] truncate">รายละเอียดแมพ</h3>
+                <button onclick="closeDetailModal()" class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-white transition cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="p-5 space-y-4 overflow-y-auto hide-scrollbar text-xs sm:text-sm">
+                <div id="detail-cover-wrap" class="rounded-2xl overflow-hidden aspect-[16/9] bg-slate-100 relative">
+                    <img id="detail-cover-img" src="" class="w-full h-full object-cover"/>
+                </div>
+
+                <div class="space-y-1.5 bg-pink-50/60 p-3.5 rounded-2xl border border-pink-100">
+                    <div class="flex items-center space-x-2.5">
+                        <img id="detail-profile-img" src="" class="w-9 h-9 rounded-full object-cover border border-pink-300"/>
+                        <div>
+                            <h4 id="detail-creator" class="font-bold text-slate-800 text-sm"></h4>
+                            <span class="text-[11px] text-pink-500" id="detail-date"></span>
+                        </div>
+                    </div>
+                    <p id="detail-desc" class="text-slate-600 text-xs pt-1 leading-relaxed"></p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                        <span class="text-[10px] text-slate-400 block mb-0.5">รหัสโค้ดหลัก</span>
+                        <div class="flex items-center justify-between">
+                            <span id="detail-main-code" class="font-mono font-bold text-xs text-slate-700"></span>
+                            <button onclick="copyDetailCode('main')" class="text-pinkBtn hover:text-pink-600 text-xs cursor-pointer"><i class="fa-regular fa-copy"></i></button>
+                        </div>
+                    </div>
+                    <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                        <span class="text-[10px] text-slate-400 block mb-0.5">รหัสโค้ดอื่น ๆ</span>
+                        <div class="flex items-center justify-between">
+                            <span id="detail-other-code" class="font-mono font-bold text-xs text-slate-700">-</span>
+                            <button onclick="copyDetailCode('other')" class="text-pinkBtn hover:text-pink-600 text-xs cursor-pointer"><i class="fa-regular fa-copy"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="detail-tiktok-wrap" class="hidden">
+                    <a id="detail-tiktok-link" href="" target="_blank" class="w-full bg-black hover:bg-slate-800 text-white py-2.5 px-4 rounded-xl flex items-center justify-center space-x-2 font-medium transition shadow-sm">
+                        <i class="fa-brands fa-tiktok text-sm"></i>
+                        <span>ดูคลิปวิดีโอตัวอย่างบน TikTok</span>
+                    </a>
+                </div>
+
+                <button onclick="closeDetailModal()" class="w-full bg-pinkBtn hover:bg-[#d82a7a] text-white font-bold py-2.5 rounded-xl shadow-md transition cursor-pointer">
+                    ปิดหน้าต่าง
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Modal -->
+    <div id="add-map-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/70 backdrop-blur-sm opacity-0 pointer-events-none transition-all duration-300">
+        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col transform scale-95 transition-all duration-300" id="add-container">
+            
+            <div class="px-5 py-4 border-b border-pink-100 flex justify-between items-center bg-white sticky top-0 z-10">
+                <div class="flex items-center space-x-2">
+                    <span class="text-base font-bold text-slate-900" id="add-modal-heading">เพิ่มรายการใหม่</span>
+                </div>
+                <button onclick="closeAddModal()" class="w-8 h-8 rounded-full flex items-center justify-center text-rose-400 hover:text-rose-600 hover:bg-pink-50 transition cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="p-5 space-y-4 overflow-y-auto hide-scrollbar text-xs">
+                <div id="type-selector-wrap">
+                    <label class="block text-slate-700 font-bold mb-1.5">ประเภทรายการที่ต้องการเพิ่ม</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" id="type-btn-map" onclick="setAddType('map')" class="py-2.5 rounded-xl font-bold border border-pinkBtn bg-pinkBtn text-white transition cursor-pointer text-xs">
+                            <i class="fa-solid fa-map mr-1"></i> เพิ่มแมพ (Map)
+                        </button>
+                        <button type="button" id="type-btn-script" onclick="setAddType('script')" class="py-2.5 rounded-xl font-bold border border-[#F3C0D6] bg-white text-[#8C1D40] transition cursor-pointer text-xs">
+                            <i class="fa-solid fa-code mr-1"></i> เพิ่มสคริปต์ (Script)
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-slate-700 font-bold mb-1.5" id="label-title">ชื่อแมพ</label>
+                    <input type="text" id="new-title" placeholder="เช่น ไฮนัว (HIGHNOUR LEAGUE)" class="w-full bg-white border border-[#F3C0D6] rounded-xl px-3.5 py-2.5 text-xs text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-pinkBtn/40 shadow-2xs"/>
+                </div>
+
+                <div>
+                    <label class="block text-slate-700 font-bold mb-1.5">คำอธิบาย</label>
+                    <textarea id="new-desc" rows="2" placeholder="อธิบายรายละเอียด..." class="w-full bg-white border border-[#F3C0D6] rounded-xl px-3.5 py-2.5 text-xs text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-pinkBtn/40 shadow-2xs"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-slate-700 font-bold mb-1.5">ชื่อผู้สร้าง (Creator)</label>
+                    <input type="text" id="new-creator" placeholder="เช่น เต้สามย่าน" class="w-full bg-white border border-[#F3C0D6] rounded-xl px-3.5 py-2.5 text-xs text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-pinkBtn/40 shadow-2xs"/>
+                </div>
+
+                <div>
+                    <label class="block text-slate-700 font-bold mb-1.5">รูปโปรไฟล์ผู้สร้าง (เลือกรูปจากเครื่อง)</label>
+                    <div class="flex items-center space-x-3">
+                        <label class="flex-1 bg-[#FDEBF3] hover:bg-[#F8D2E3] text-[#C2185B] border border-[#F8BBD0] rounded-xl py-2.5 px-4 flex items-center justify-center space-x-2 font-bold cursor-pointer transition active:scale-98 shadow-2xs">
+                            <i class="fa-solid fa-upload"></i>
+                            <span>เลือกรูปโปรไฟล์</span>
+                            <input type="file" id="new-profile-file" accept="image/*" class="hidden" onchange="previewProfileImage(this)"/>
+                        </label>
+                        <div id="profile-preview-box" class="w-10 h-10 rounded-full border border-pink-300 bg-slate-100 flex items-center justify-center overflow-hidden shrink-0 shadow-2xs">
+                            <i class="fa-regular fa-image text-slate-400 text-sm" id="profile-placeholder-icon"></i>
+                            <img id="profile-preview-img" src="" class="w-full h-full object-cover hidden"/>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-slate-700 font-bold mb-1.5">รหัสโค้ดหลัก</label>
+                        <input type="text" id="new-code" placeholder="#FREEFIRE..." class="w-full bg-white border border-[#F3C0D6] rounded-xl px-3.5 py-2.5 text-xs text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-pinkBtn/40 shadow-2xs"/>
+                    </div>
+                    <div>
+                        <label class="block text-slate-700 font-bold mb-1.5">รหัสโค้ดอื่น ๆ</label>
+                        <input type="text" id="new-other-code" placeholder="#FREEFIRE..." class="w-full bg-white border border-[#F3C0D6] rounded-xl px-3.5 py-2.5 text-xs text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-pinkBtn/40 shadow-2xs"/>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-slate-700 font-bold mb-1.5" id="label-image">รูปตัวอย่างแมพ (เลือกรูปจากเครื่อง)</label>
+                    <label class="w-full bg-[#FDEBF3] hover:bg-[#F8D2E3] text-[#C2185B] border border-[#F8BBD0] rounded-xl py-3 px-4 flex items-center justify-center space-x-2 font-bold cursor-pointer transition active:scale-98 shadow-2xs mb-2">
+                        <i class="fa-regular fa-image"></i>
+                        <span>เลือกรูปภาพ</span>
+                        <input type="file" id="new-image-file" accept="image/*" class="hidden" onchange="previewCoverImage(this)"/>
+                    </label>
+                    <div id="cover-preview-container" class="w-full h-32 rounded-2xl border-2 border-dashed border-pink-300 bg-pink-50/50 flex flex-col items-center justify-center text-pink-400 overflow-hidden relative shadow-2xs">
+                        <i class="fa-solid fa-cloud-arrow-up text-xl mb-1" id="cover-placeholder-icon"></i>
+                        <span class="text-[11px] font-medium" id="cover-placeholder-text">ยังไม่ได้เลือกรูปภาพ</span>
+                        <img id="cover-preview-img" src="" class="w-full h-full object-cover absolute inset-0 hidden"/>
+                    </div>
+                </div>
+
+                <div id="category-field-wrap">
+                    <label class="block text-slate-700 font-bold mb-1.5">หมวดหมู่</label>
+                    <select id="new-category" class="w-full bg-white border border-[#F3C0D6] rounded-xl px-3.5 py-2.5 text-xs text-slate-700 focus:outline-none focus:ring-2 focus:ring-pinkBtn/40 shadow-2xs cursor-pointer">
+                        <option value="ยอดนิยม">ยอดนิยม (Popular)</option>
+                        <option value="ลีค">ลีค (Leagues)</option>
+                        <option value="ไฮ">ไฮ (High)</option>
+                        <option value="1v1">1v1 Arena</option>
+                    </select>
+                </div>
+
+                <div id="pinned-field-wrap" class="flex items-center space-x-2 pt-1">
+                    <input type="checkbox" id="new-pinned" class="w-4 h-4 accent-pinkBtn rounded cursor-pointer"/>
+                    <label for="new-pinned" class="text-xs font-bold text-pinkText cursor-pointer">📌 ปักหมุดแผนนี้ไว้ด้านบนสุด (เฉพาะแอดมิน)</label>
+                </div>
+
+                <div>
+                    <label class="block text-slate-700 font-bold mb-1.5">ลิงก์ TikTok วิดีโอตัวอย่าง (ถ้ามี)</label>
+                    <input type="text" id="new-tiktok" placeholder="https://www.tiktok.com/@..." class="w-full bg-white border border-[#F3C0D6] rounded-xl px-3.5 py-2.5 text-xs text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-pinkBtn/40 shadow-2xs"/>
+                </div>
+
+                <button onclick="saveItem()" id="save-btn-action" class="w-full bg-pinkBtn hover:bg-[#d82a7a] text-white font-bold py-3 rounded-xl shadow-md transition cursor-pointer mt-2 text-sm">
+                    บันทึกรายการใหม่
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State Management
+        let currentTab = 'maps';
+        let currentCategory = 'ทั้งหมด';
+        let isAdminLoggedIn = false;
+        let activeDetailMapId = null;
+        let addTargetType = 'map'; // 'map' or 'script'
+        let editingItemId = null; // null if creating, map id if editing
+
+        // Temporary storage for base64 uploads during form filling
+        let tempCoverBase64 = '';
+        let tempProfileBase64 = '';
+
+        // Initial Sample Data for Maps
+        let mapsData = [
+            {
+                id: 1,
+                title: "ไฮนัว HIGHNOUR LEAGUE",
+                creator: "เต้สามย่าน",
+                category: "ยอดนิยม",
+                mainCode: "#HIGHNOUR_99",
+                otherCode: "#OTHER_01",
+                image: "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=600&auto=format&fit=crop&q=80",
+                profileImg: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80",
+                date: "วันนี้",
+                desc: "แมพไฮนัว HIGHNOUR LEAGUE สุดฮิต แจกโค้ดครบจบในที่เดียว เล่นสนุกสุดมันส์",
+                tiktok: "https://www.tiktok.com/@_soramxn",
+                isPinned: true
+            },
+            {
+                id: 2,
+                title: "Idixn Survival Arena",
+                creator: "Idixn",
+                category: "1v1",
+                mainCode: "#IDIXN_SURV",
+                otherCode: "-",
+                image: "https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=600&auto=format&fit=crop&q=80",
+                profileImg: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80",
+                date: "เมื่อวานนี้",
+                desc: "แมพเอาชีวิตรอดสุดเร้าใจ ท้าทายผู้เล่นทุกคนให้รอดชีวิตจนถึงวินาทีสุดท้าย",
+                tiktok: "",
+                isPinned: false
+            }
+        ];
+
+        // Initial Sample Data for Scripts
+        let scriptsData = [
+            {
+                id: 101,
+                title: "3D Castle Building Script",
+                creator: "SuperSora Team",
+                mainCode: "#SCRIPT_CASTLE_01",
+                otherCode: "#CASTLE_EX",
+                image: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=400&auto=format&fit=crop&q=80",
+                profileImg: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80",
+                date: "วันนี้",
+                desc: "สคริปต์สิ่งก่อสร้างปราสาท 3D สุดอลังการสำหรับ Craftland",
+                tag: "FREE"
+            },
+            {
+                id: 102,
+                title: "Sci-Fi Parkour Script",
+                creator: "Soramxn",
+                mainCode: "#SCRIPT_SCIFI_99",
+                otherCode: "-",
+                image: "https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=600&auto=format&fit=crop&q=80",
+                profileImg: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80",
+                date: "เมื่อวานนี้",
+                desc: "สคริปต์ระบบพาร์กูร์แนวไซไฟสุดล้ำ",
+                tag: "HOT"
+            }
+        ];
+
+        // Switch Tabs Function
+        function switchTab(tabName) {
+            currentTab = tabName;
+            
+            document.getElementById('page-home').classList.add('hidden');
+            document.getElementById('page-maps').classList.add('hidden');
+            document.getElementById('page-assets').classList.add('hidden');
+
+            ['home', 'maps', 'assets'].forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                if(t === tabName) {
+                    btn.className = "flex-1 py-2 rounded-2xl font-mitr font-bold text-sm tracking-wider transition bg-pinkBtn text-white shadow-md cursor-pointer";
+                } else {
+                    btn.className = "flex-1 py-2 rounded-2xl font-mitr font-bold text-sm tracking-wider transition text-[#8C1D40] hover:text-pinkBtn cursor-pointer";
+                }
+            });
+
+            document.getElementById(`page-${tabName}`).classList.remove('hidden');
+
+            if (tabName === 'maps') {
+                renderMaps();
+            } else if (tabName === 'assets') {
+                renderScripts();
+            }
+        }
+
+        // Filter Category
+        function filterCategory(cat) {
+            currentCategory = cat;
+            const buttons = document.querySelectorAll('.cat-pill');
+            buttons.forEach(btn => {
+                if (btn.innerText.includes(cat)) {
+                    btn.className = "cat-pill active bg-pinkBtn text-white px-4 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap shadow-sm border border-pinkBtn cursor-pointer";
+                } else {
+                    btn.className = "cat-pill bg-white text-[#8C1D40] px-4 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap shadow-sm border border-[#F3C0D6] cursor-pointer";
+                }
+            });
+            renderMaps();
+        }
+
+        function renderMaps() {
+            const container = document.getElementById('maps-list');
+            const searchVal = document.getElementById('search-input').value.toLowerCase();
+            
+            let filtered = mapsData.filter(m => {
+                const matchCat = currentCategory === 'ทั้งหมด' || m.category === currentCategory;
+                const matchSearch = m.title.toLowerCase().includes(searchVal) || m.creator.toLowerCase().includes(searchVal) || m.mainCode.toLowerCase().includes(searchVal);
+                return matchCat && matchSearch;
+            });
+
+            // Sort maps so that pinned maps always appear at the very top
+            filtered.sort((a, b) => {
+                if (a.isPinned && !b.isPinned) return -1;
+                if (!a.isPinned && b.isPinned) return 1;
+                return b.id - a.id;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 text-slate-400 space-y-2">
+                        <i class="fa-solid fa-box-open text-3xl"></i>
+                        <p class="text-xs">ไม่พบแผนที่ที่คุณค้นหา</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtered.map(m => `
+                <div class="bg-white rounded-3xl p-4 shadow-sm border ${m.isPinned ? 'border-2 border-pinkBtn ring-2 ring-pinkBtn/20' : 'border-pink-100'} space-y-3 relative group">
+                    ${m.isPinned ? `
+                        <div class="absolute -top-3 left-4 bg-pinkBtn text-white text-[10px] font-bold px-3 py-0.5 rounded-full shadow-sm flex items-center space-x-1">
+                            <i class="fa-solid fa-thumbtack text-[9px]"></i>
+                            <span>ปักหมุดแล้ว (Pinned)</span>
+                        </div>
+                    ` : ''}
+
+                    <div class="flex items-center justify-between ${m.isPinned ? 'pt-1' : ''}">
+                        <div class="flex items-center space-x-3">
+                            <img src="${m.profileImg}" class="w-10 h-10 rounded-full object-cover border-2 border-pink-300 shadow-xs" onerror="this.src='https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80'"/>
+                            <div>
+                                <h4 class="font-bold text-sm text-slate-900 leading-tight">${m.creator}</h4>
+                                <span class="text-[11px] text-slate-400 font-medium">${m.date}</span>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col space-y-1.5 items-end">
+                            <button onclick="copyToClipboard('${m.mainCode}')" class="bg-[#FCE8F0] hover:bg-[#f8bbd0] text-[#C2185B] border border-[#F8BBD0] px-3 py-1 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition active:scale-95 cursor-pointer shadow-2xs">
+                                <span>&lt;/&gt; Code</span>
+                                <i class="fa-regular fa-copy text-[11px]"></i>
+                            </button>
+                            <button onclick="copyToClipboard('${m.otherCode}')" class="bg-[#FCE8F0] hover:bg-[#f8bbd0] text-[#C2185B] border border-[#F8BBD0] px-3 py-1 rounded-xl text-xs font-bold flex items-center space-x-1.5 transition active:scale-95 cursor-pointer shadow-2xs">
+                                <span>Other Code</span>
+                                <i class="fa-regular fa-copy text-[11px]"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="space-y-0.5 pt-0.5">
+                        <p class="text-xs text-slate-600 line-clamp-2">${m.desc}</p>
+                    </div>
+
+                    <div onclick="openDetailModal(${m.id})" class="w-full h-44 rounded-2xl overflow-hidden relative cursor-pointer bg-slate-900 shadow-sm">
+                        <img src="${m.image}" class="w-full h-full object-cover opacity-85 group-hover:scale-105 transition duration-300" onerror="this.src='https://images.unsplash.com/photo-1542751371-adc38448a05e?w=600&auto=format&fit=crop&q=80'"/>
+                        <div class="absolute bottom-3 left-3 text-white font-bold text-sm drop-shadow-md">
+                            ${m.title}
+                        </div>
+                        <div class="absolute bottom-3 right-3 v-badge-gradient text-white text-[10px] font-extrabold px-2.5 py-1 rounded-md shadow-md uppercase tracking-wider flex items-center space-x-1">
+                            <span>V-BADGE</span>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-between items-center pt-1 flex-wrap gap-2">
+                        <div class="flex items-center space-x-2">
+                            ${isAdminLoggedIn ? `
+                                <button onclick="togglePinMap(${m.id})" class="text-xs font-bold px-3 py-1 rounded-lg border transition cursor-pointer flex items-center space-x-1 ${m.isPinned ? 'bg-amber-50 text-amber-600 border-amber-200 hover:bg-amber-100' : 'bg-pink-50 text-pinkBtn border-pink-200 hover:bg-pink-100'}">
+                                    <i class="fa-solid fa-thumbtack"></i>
+                                    <span>${m.isPinned ? 'ยกเลิกปักหมุด' : 'ปักหมุด'}</span>
+                                </button>
+                            ` : ''}
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            ${isAdminLoggedIn ? `
+                                <button onclick="openEditModal(${m.id})" class="bg-sky-50 hover:bg-sky-100 text-sky-600 px-3 py-1 rounded-lg text-xs font-bold flex items-center space-x-1 transition cursor-pointer">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                    <span>แก้ไขแมพ</span>
+                                </button>
+                                <button onclick="deleteItem(${m.id}, 'map')" class="bg-rose-50 hover:bg-rose-100 text-rose-500 px-3 py-1 rounded-lg text-xs font-bold flex items-center space-x-1 transition cursor-pointer">
+                                    <i class="fa-solid fa-trash"></i>
+                                    <span>ลบ</span>
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function togglePinMap(id) {
+            const map = mapsData.find(m => m.id === id);
+            if (map) {
+                map.isPinned = !map.isPinned;
+                showToast(map.isPinned ? 'ปักหมุดแผนที่เรียบร้อยแล้ว' : 'ยกเลิกการปักหมุดเรียบร้อย');
+                renderMaps();
+            }
+        }
+
+        function renderScripts() {
+            const container = document.getElementById('scripts-list');
+            if (scriptsData.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-2 text-center py-12 text-slate-400 space-y-2">
+                        <i class="fa-solid fa-code text-3xl"></i>
+                        <p class="text-xs">ยังไม่มีสคริปต์ในระบบ</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = scriptsData.map(s => `
+                <div class="bg-white rounded-2xl p-3 border border-pink-100 shadow-sm space-y-2 relative">
+                    <div class="w-full h-24 bg-slate-100 rounded-xl overflow-hidden relative">
+                        <img src="${s.image}" class="w-full h-full object-cover" onerror="this.src='https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=400&auto=format&fit=crop&q=80'"/>
+                        <span class="absolute top-1 right-1 bg-pinkBtn text-white text-[9px] font-bold px-1.5 py-0.5 rounded">${s.tag || 'SCRIPT'}</span>
+                    </div>
+                    <h5 class="font-bold text-xs text-slate-800 line-clamp-1">${s.title}</h5>
+                    <p class="text-[10px] text-slate-400">by ${s.creator}</p>
+                    <button onclick="copyToClipboard('${s.mainCode}')" class="w-full bg-[#FDEBF3] text-pinkCodeText border border-pinkCodeBorder text-[11px] font-bold py-1 rounded-lg transition active:scale-95 cursor-pointer">
+                        Get Code
+                    </button>
+                    ${isAdminLoggedIn ? `
+                        <button onclick="deleteItem(${s.id}, 'script')" class="w-full bg-rose-50 text-rose-500 text-[10px] font-bold py-1 rounded-lg transition active:scale-95 cursor-pointer mt-1">
+                            ลบสคริปต์
+                        </button>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        function copyToClipboard(codeText) {
+            if (!codeText || codeText === '-') {
+                showToast('ไม่มีรหัสสำหรับปุ่มนี้');
+                return;
+            }
+            const textArea = document.createElement("textarea");
+            textArea.value = codeText;
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showToast(`คัดลอก ${codeText} สำเร็จ!`);
+            } catch (err) {
+                showToast('ไม่สามารถคัดลอกได้');
+            }
+            document.body.removeChild(textArea);
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').innerText = msg;
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            toast.classList.add('opacity-100');
+            setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0', 'pointer-events-none');
+            }, 2000);
+        }
+
+        function openDetailModal(id) {
+            activeDetailMapId = id;
+            const map = mapsData.find(m => m.id === id);
+            if(!map) return;
+
+            document.getElementById('detail-title').innerText = map.title;
+            document.getElementById('detail-cover-img').src = map.image;
+            document.getElementById('detail-profile-img').src = map.profileImg;
+            document.getElementById('detail-creator').innerText = map.creator;
+            document.getElementById('detail-date').innerText = map.date;
+            document.getElementById('detail-desc').innerText = map.desc;
+            document.getElementById('detail-main-code').innerText = map.mainCode;
+            document.getElementById('detail-other-code').innerText = map.otherCode || '-';
+
+            const tiktokWrap = document.getElementById('detail-tiktok-wrap');
+            if(map.tiktok && map.tiktok.trim() !== "") {
+                tiktokWrap.classList.remove('hidden');
+                document.getElementById('detail-tiktok-link').href = map.tiktok;
+            } else {
+                tiktokWrap.classList.add('hidden');
+            }
+
+            const modal = document.getElementById('detail-modal');
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            document.getElementById('detail-container').classList.remove('scale-95');
+            document.getElementById('detail-container').classList.add('scale-100');
+        }
+
+        function closeDetailModal() {
+            const modal = document.getElementById('detail-modal');
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            document.getElementById('detail-container').classList.remove('scale-100');
+            document.getElementById('detail-container').classList.add('scale-95');
+        }
+
+        function copyDetailCode(type) {
+            const map = mapsData.find(m => m.id === activeDetailMapId);
+            if(!map) return;
+            const code = type === 'main' ? map.mainCode : map.otherCode;
+            if(code && code !== '-') {
+                copyToClipboard(code);
+            } else {
+                showToast('ไม่มีรหัสสำรองสำหรับแมพนี้');
+            }
+        }
+
+        function toggleAdminMode() {
+            isAdminLoggedIn = !isAdminLoggedIn;
+            if (isAdminLoggedIn) {
+                document.getElementById('admin-btn-label').innerText = "แอดมินแล้ว (Logout)";
+                document.getElementById('admin-icon').className = "fa-solid fa-user-check text-emerald-500";
+                document.getElementById('fab-add').classList.remove('hidden');
+                showToast('เข้าสู่ระบบแอดมินสำเร็จ!');
+            } else {
+                document.getElementById('admin-btn-label').innerText = "เจ้าของเว็บ (Login)";
+                document.getElementById('admin-icon').className = "fa-solid fa-user-shield text-pinkBtn";
+                document.getElementById('fab-add').classList.add('hidden');
+                showToast('ออกจากระบบแอดมินเรียบร้อยแล้ว');
+            }
+            if (currentTab === 'maps') renderMaps();
+            if (currentTab === 'assets') renderScripts();
+        }
+
+        function previewProfileImage(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    tempProfileBase64 = e.target.result;
+                    document.getElementById('profile-preview-img').src = tempProfileBase64;
+                    document.getElementById('profile-preview-img').classList.remove('hidden');
+                    document.getElementById('profile-placeholder-icon').classList.add('hidden');
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function previewCoverImage(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    tempCoverBase64 = e.target.result;
+                    document.getElementById('cover-preview-img').src = tempCoverBase64;
+                    document.getElementById('cover-preview-img').classList.remove('hidden');
+                    document.getElementById('cover-placeholder-icon').classList.add('hidden');
+                    document.getElementById('cover-placeholder-text').classList.add('hidden');
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function setAddType(type) {
+            addTargetType = type;
+            const btnMap = document.getElementById('type-btn-map');
+            const btnScript = document.getElementById('type-btn-script');
+            const catFieldWrap = document.getElementById('category-field-wrap');
+            const pinnedFieldWrap = document.getElementById('pinned-field-wrap');
+            const labelTitle = document.getElementById('label-title');
+            const labelImage = document.getElementById('label-image');
+            const heading = document.getElementById('add-modal-heading');
+
+            if (type === 'map') {
+                btnMap.className = "py-2.5 rounded-xl font-bold border border-pinkBtn bg-pinkBtn text-white transition cursor-pointer text-xs";
+                btnScript.className = "py-2.5 rounded-xl font-bold border border-[#F3C0D6] bg-white text-[#8C1D40] transition cursor-pointer text-xs";
+                catFieldWrap.classList.remove('hidden');
+                pinnedFieldWrap.classList.remove('hidden');
+                labelTitle.innerText = "ชื่อแมพ";
+                labelImage.innerText = "รูปตัวอย่างแมพ (เลือกรูปจากเครื่อง)";
+                heading.innerText = editingItemId ? "แก้ไขรายการแมพ" : "เพิ่มรายการแมพใหม่";
+            } else {
+                btnScript.className = "py-2.5 rounded-xl font-bold border border-pinkBtn bg-pinkBtn text-white transition cursor-pointer text-xs";
+                btnMap.className = "py-2.5 rounded-xl font-bold border border-[#F3C0D6] bg-white text-[#8C1D40] transition cursor-pointer text-xs";
+                catFieldWrap.classList.add('hidden');
+                pinnedFieldWrap.classList.add('hidden');
+                labelTitle.innerText = "ชื่อสคริปต์";
+                labelImage.innerText = "รูปตัวอย่างสคริปต์ (เลือกรูปจากเครื่อง)";
+                heading.innerText = "เพิ่มรายการสคริปต์ใหม่";
+            }
+        }
+
+        function openAddModal() {
+            editingItemId = null;
+            document.getElementById('type-selector-wrap').classList.remove('hidden');
+            document.getElementById('save-btn-action').innerText = "บันทึกรายการใหม่";
+            setAddType('map');
+
+            // Reset inputs
+            document.getElementById('new-title').value = '';
+            document.getElementById('new-creator').value = '';
+            document.getElementById('new-code').value = '';
+            document.getElementById('new-other-code').value = '';
+            document.getElementById('new-tiktok').value = '';
+            document.getElementById('new-desc').value = '';
+            document.getElementById('new-image-file').value = '';
+            document.getElementById('new-profile-file').value = '';
+            document.getElementById('profile-preview-img').classList.add('hidden');
+            document.getElementById('profile-placeholder-icon').classList.remove('hidden');
+            document.getElementById('cover-preview-img').classList.add('hidden');
+            document.getElementById('cover-placeholder-icon').classList.remove('hidden');
+            document.getElementById('cover-placeholder-text').classList.remove('hidden');
+            document.getElementById('new-pinned').checked = false;
+            tempCoverBase64 = '';
+            tempProfileBase64 = '';
+
+            const modal = document.getElementById('add-map-modal');
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            document.getElementById('add-container').classList.remove('scale-95');
+            document.getElementById('add-container').classList.add('scale-100');
+        }
+
+        function openEditModal(id) {
+            const map = mapsData.find(m => m.id === id);
+            if (!map) return;
+
+            editingItemId = id;
+            addTargetType = 'map';
+            document.getElementById('type-selector-wrap').classList.add('hidden');
+            document.getElementById('add-modal-heading').innerText = "แก้ไขข้อมูลแผนที่";
+            document.getElementById('save-btn-action').innerText = "บันทึกการแก้ไข";
+
+            document.getElementById('new-title').value = map.title;
+            document.getElementById('new-creator').value = map.creator;
+            document.getElementById('new-code').value = map.mainCode;
+            document.getElementById('new-other-code').value = map.otherCode;
+            document.getElementById('new-tiktok').value = map.tiktok || '';
+            document.getElementById('new-desc').value = map.desc;
+            document.getElementById('new-category').value = map.category;
+            document.getElementById('new-pinned').checked = map.isPinned;
+
+            tempCoverBase64 = map.image;
+            tempProfileBase64 = map.profileImg;
+
+            document.getElementById('cover-preview-img').src = map.image;
+            document.getElementById('cover-preview-img').classList.remove('hidden');
+            document.getElementById('cover-placeholder-icon').classList.add('hidden');
+            document.getElementById('cover-placeholder-text').classList.add('hidden');
+
+            document.getElementById('profile-preview-img').src = map.profileImg;
+            document.getElementById('profile-preview-img').classList.remove('hidden');
+            document.getElementById('profile-placeholder-icon').classList.add('hidden');
+
+            const modal = document.getElementById('add-map-modal');
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            document.getElementById('add-container').classList.remove('scale-95');
+            document.getElementById('add-container').classList.add('scale-100');
+        }
+
+        function closeAddModal() {
+            const modal = document.getElementById('add-map-modal');
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            document.getElementById('add-container').classList.remove('scale-100');
+            document.getElementById('add-container').classList.add('scale-95');
+        }
+
+        function saveItem() {
+            const title = document.getElementById('new-title').value.trim();
+            const creator = document.getElementById('new-creator').value.trim();
+            const mainCode = document.getElementById('new-code').value.trim();
+            const otherCode = document.getElementById('new-other-code').value.trim();
+            const tiktok = document.getElementById('new-tiktok').value.trim();
+            const desc = document.getElementById('new-desc').value.trim();
+
+            if (!title || !creator || !mainCode) {
+                showToast('กรุณากรอกข้อมูล ชื่อ ชื่อผู้สร้าง และรหัสโค้ดหลักให้ครบถ้วน');
+                return;
+            }
+
+            if (editingItemId) {
+                // Editing existing map
+                const map = mapsData.find(m => m.id === editingItemId);
+                if (map) {
+                    map.title = title;
+                    map.creator = creator;
+                    map.mainCode = mainCode;
+                    map.otherCode = otherCode || '-';
+                    map.tiktok = tiktok;
+                    map.desc = desc || 'ไม่มีคำอธิบายเพิ่มเติม';
+                    map.category = document.getElementById('new-category').value;
+                    map.isPinned = document.getElementById('new-pinned').checked;
+                    if (tempCoverBase64) map.image = tempCoverBase64;
+                    if (tempProfileBase64) map.profileImg = tempProfileBase64;
+                }
+                renderMaps();
+                showToast('แก้ไขข้อมูลแผนที่สำเร็จ!');
+            } else {
+                // Creating new item
+                if (addTargetType === 'map') {
+                    const category = document.getElementById('new-category').value;
+                    const isPinned = document.getElementById('new-pinned').checked;
+
+                    const newMapItem = {
+                        id: Date.now(),
+                        title: title,
+                        creator: creator,
+                        category: category,
+                        mainCode: mainCode,
+                        otherCode: otherCode || '-',
+                        image: tempCoverBase64 || 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=600&auto=format&fit=crop&q=80',
+                        profileImg: tempProfileBase64 || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
+                        date: 'วันนี้',
+                        desc: desc || 'ไม่มีคำอธิบายเพิ่มเติม',
+                        tiktok: tiktok,
+                        isPinned: isPinned
+                    };
+
+                    mapsData.push(newMapItem);
+                    renderMaps();
+                    showToast('เพิ่มแผนที่ใหม่สำเร็จ!');
+                } else {
+                    const newScriptItem = {
+                        id: Date.now(),
+                        title: title,
+                        creator: creator,
+                        mainCode: mainCode,
+                        otherCode: otherCode || '-',
+                        image: tempCoverBase64 || 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=400&auto=format&fit=crop&q=80',
+                        profileImg: tempProfileBase64 || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80',
+                        date: 'วันนี้',
+                        desc: desc || 'ไม่มีคำอธิบายเพิ่มเติม',
+                        tag: 'SCRIPT'
+                    };
+
+                    scriptsData.unshift(newScriptItem);
+                    renderScripts();
+                    showToast('เพิ่มสคริปต์ใหม่สำเร็จ!');
+                }
+            }
+
+            closeAddModal();
+        }
+
+        function deleteItem(id, type) {
+            if (confirm(`คุณต้องการลบรายการนี้ใช่หรือไม่?`)) {
+                if (type === 'map') {
+                    mapsData = mapsData.filter(m => m.id !== id);
+                    renderMaps();
+                } else {
+                    scriptsData = scriptsData.filter(s => s.id !== id);
+                    renderScripts();
+                }
+                showToast('ลบรายการสำเร็จ');
+            }
+        }
+
+        // Initialize on load
+        window.onload = function() {
+            switchTab('maps');
+        };
+    </script>
+</body>
+</html>
